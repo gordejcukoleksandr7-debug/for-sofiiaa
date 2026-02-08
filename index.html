@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Для Софии 💖</title>
+  <style>
+    :root{
+      --bg1:#fff5f8;
+      --bg2:#ffe9f1;
+      --text:#1a1a1a;
+      --accent:#ff4d7d;
+      --card:#ffffffcc;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, var(--bg2), transparent 60%),
+                  radial-gradient(900px 600px at 80% 40%, #ffe0ea, transparent 55%),
+                  linear-gradient(180deg, var(--bg1), #ffffff);
+      overflow:hidden;
+    }
+    .wrap{
+      position:relative;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:min(720px, 94vw);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid #ffffff;
+      border-radius:24px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+      padding:28px 26px;
+      position:relative;
+      z-index:2;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing:.3px;
+    }
+    .name{
+      color:var(--accent);
+      font-weight:800;
+    }
+    .msg{
+      font-size: clamp(16px, 2.1vw, 20px);
+      line-height:1.6;
+      margin: 12px 0 18px;
+      white-space: pre-wrap;
+    }
+    .row{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:18px;
+    }
+    .btn{
+      border:none;
+      background:var(--accent);
+      color:white;
+      font-weight:700;
+      padding:12px 16px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 28px rgba(255,77,125,.25);
+      transition: transform .08s ease;
+    }
+    .btn:active{ transform: scale(.98); }
+    .small{
+      opacity:.75;
+      font-size:14px;
+    }
+    .photo{
+      width:120px;
+      height:120px;
+      border-radius:20px;
+      border:1px solid #fff;
+      box-shadow: 0 14px 40px rgba(0,0,0,.12);
+      object-fit:cover;
+      display:none;
+    }
+    .audio{
+      display:none;
+    }
+
+    /* Hearts */
+    .hearts{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      z-index:1;
+      pointer-events:none;
+    }
+    .heart{
+      position:absolute;
+      width:18px;
+      height:18px;
+      background:var(--accent);
+      transform: rotate(45deg);
+      opacity:.35;
+      border-radius:4px;
+      animation: floatUp linear forwards;
+      filter: blur(.2px);
+    }
+    .heart:before, .heart:after{
+      content:"";
+      position:absolute;
+      width:18px;
+      height:18px;
+      background:var(--accent);
+      border-radius:50%;
+    }
+    .heart:before{ left:-9px; top:0; }
+    .heart:after{ left:0; top:-9px; }
+
+    @keyframes floatUp{
+      from{ transform: translateY(120vh) rotate(45deg) scale(var(--s)); }
+      to{ transform: translateY(-30vh) rotate(45deg) scale(var(--s)); }
+    }
+
+    /* Surprise modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:5;
+      background: rgba(0,0,0,.35);
+      padding:24px;
+    }
+    .modalBox{
+      width:min(560px, 94vw);
+      background:white;
+      border-radius:22px;
+      padding:22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.25);
+      text-align:center;
+    }
+    .modalBox h2{ margin: 4px 0 10px; }
+    .modalBox p{ margin:0; line-height:1.6; }
+    .close{
+      margin-top:14px;
+      background:#111;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hearts" id="hearts"></div>
+
+    <div class="card">
+      <h1>Для <span class="name">Софии</span> 💖</h1>
+
+      <!-- ВСТАВЬ СВОЙ ТЕКСТ НИЖЕ (замени весь текст внутри блока msg) -->
+      <div class="msg" id="msg">
+Зайкa, привет! 🌸
+Я тебя безумно люблю моя девочка. Ты стала для меня самым дорогим человеком, спасибо тебе за все моё солнышко
+      </div>
+
+      <div class="row">
+        <div class="small">Нажми на “Сюрприз” ✨ </div>
+        <button class="btn" id="surpriseBtn">Сюрприз</button>
+      </div>
+        
+      <!-- Музыка: положи card/music.mp3 -->
+      <audio class="audio" id="music" src="music.mp3" preload="auto"></audio>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modalBox">
+      <h2>София, ты лучшая 💗</h2>
+      <p id="modalText">Я сделал это специально для тебя 😊</p>
+      <button class="btn close" id="closeBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    // Hearts generator
+    const hearts = document.getElementById("hearts");
+    function spawnHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      const left = Math.random() * 100;
+      const dur = 5 + Math.random() * 6;
+      const scale = 0.6 + Math.random() * 1.4;
+      h.style.left = left + "vw";
+      h.style.animationDuration = dur + "s";
+      h.style.setProperty("--s", scale);
+      h.style.opacity = (0.15 + Math.random() * 0.35).toFixed(2);
+      hearts.appendChild(h);
+      setTimeout(() => h.remove(), dur * 1000 + 200);
+    }
+    setInterval(spawnHeart, 180);
+    for(let i=0;i<12;i++) setTimeout(spawnHeart, i*120);
+
+    // Surprise modal + music + photo
+    const btn = document.getElementById("surpriseBtn");
+    const modal = document.getElementById("modal");
+    const closeBtn = document.getElementById("closeBtn");
+    const music = document.getElementById("music");
+    const photo = document.getElementById("photo");
+
+    btn.addEventListener("click", async () => {
+      modal.style.display = "flex";
+      // Try play music (browser may require user click — this is a click, so OK)
+      try { await music.play(); } catch (e) {}
+      // Show photo if file exists
+      photo.style.display = "block";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    modal.addEventListener("click", (e) => {
+      if(e.target === modal) modal.style.display = "none";
+    });
+  </script>
+</body>
+</html>
